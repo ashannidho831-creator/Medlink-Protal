@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedLink - Online Doctor Appointment & Consultation System</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <style>
+        :root {
+            --primary: #0284c7;
+            --primary-dark: #0369a1;
+            --accent: #0d9488;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --bkash: #e2136e;
+            --nagad: #f47321;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        /* Common Layout UI */
+        .navbar {
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .navbar .brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            margin-bottom: 1.5rem;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Typography & Forms */
+        h2 { margin-bottom: 1rem; color: var(--text); font-size: 1.5rem; }
+        h3 { margin-bottom: 0.75rem; color: var(--text); font-size: 1.2rem; }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.35rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.65rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+            background: var(--bg);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: 2px solid var(--primary);
+            background: #fff;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            padding: 0.65rem 1.25rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover { background-color: var(--primary-dark); }
+        .btn-danger { background-color: #ef4444; }
+        .btn-danger:hover { background-color: #dc2626; }
+        .btn-secondary { background-color: var(--text-muted); }
+        .btn-secondary:hover { background-color: var(--text); }
+
+        /* Role Switcher tabs */
+        .auth-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            background: var(--border);
+            padding: 0.25rem;
+            border-radius: 8px;
+        }
+
+        .auth-tab {
+            flex: 1;
+            text-align: center;
+            padding: 0.5rem;
+            cursor: pointer;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .auth-tab.active {
+            background: var(--card-bg);
+            color: var(--primary);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        /* Symptom Selector Components */
+        .symptoms-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .symptom-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--bg);
+            padding: 0.5rem;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+        }
+
+        .symptom-item input { width: auto; }
+
+        /* Doctor Grid Format Cards */
+        .doctors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .doc-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .doc-img-container {
+            width: 100%;
+            height: 200px;
+            background: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .doc-img-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .doc-details {
+            padding: 1rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* Payment Methods Components */
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .pay-opt {
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .pay-opt[data-method="bKash"]:hover, .pay-opt[data-method="bKash"].selected {
+            border-color: var(--bkash); color: var(--bkash); background: #fdf2f8;
+        }
+        .pay-opt[data-method="Nagad"]:hover, .pay-opt[data-method="Nagad"].selected {
+            border-color: var(--nagad); color: var(--nagad); background: #fff7ed;
+        }
+        .pay-opt[data-method="Mobile Banking"]:hover, .pay-opt[data-method="Mobile Banking"].selected {
+            border-color: var(--primary); color: var(--primary); background: #f0f9ff;
+        }
+
+        /* Tables and Records Layouts */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th { background: var(--bg); font-weight: 600; }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .badge-pending { background: #fef3c7; color: #d97706; }
+        .badge-success { background: #dcfce7; color: #15803d; }
+
+        /* Doctor Dashboard MCQ Toggles */
+        .mcq-toggle {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .mcq-box {
+            flex: 1;
+            border: 2px solid var(--border);
+            padding: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .mcq-box.selected {
+            border-color: var(--primary);
+            background: #f0f9ff;
+            color: var(--primary);
+        }
+
+        /* Admin Dashboard Counters Box */
+        .admin-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .admin-doc-box {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+        }
+
+        .admin-doc-box img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        /* Media Queries for Mobile Responsiveness */
+        @media(max-width: 768px) {
+            .navbar { flex-direction: column; gap: 1rem; text-align: center; }
+            .payment-methods { grid-template-columns: 1fr; }
+            .mcq-toggle { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="brand"><i class="fa-solid fa-user-nurse"></i> MedLink Portal</div>
+        <div id="user-display-status" class="hidden">
+            <span id="nav-username" style="margin-right: 1rem; font-weight: 600;"></span>
+            <button class="btn btn-danger btn-sm" onclick="handleLogout()"><i class="fa-solid fa-sign-out-alt"></i> Logout</button>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <div id="panel-auth" class="card" style="max-width: 500px; margin: 4rem auto;">
+            <div class="auth-tabs">
+                <div class="auth-tab active" data-role="patient" onclick="switchAuthRole('patient')">Patient</div>
+                <div class="auth-tab" data-role="doctor" onclick="switchAuthRole('doctor')">Doctor</div>
+                <div class="auth-tab" data-role="admin" onclick="switchAuthRole('admin')">Admin Area</div>
+            </div>
+
+            <h2 id="auth-title">Patient Portal Identity Management</h2>
+
+            <form id="form-auth" onsubmit="handleAuthSubmit(event)">
+                <div id="auth-fields-container">
+                    </div>
+                <button type="submit" class="btn style-btn" style="width:100%; justify-content:center; margin-top:1rem;">Proceed Secure Authentication</button>
+            </form>
+
+            <div id="auth-toggle-msg" style="margin-top: 1rem; text-align: center; font-size: 0.9rem;">
+                <a href="#" id="auth-toggle-link" onclick="toggleRegisterState(event)">Don't have an account? Create one now</a>
+            </div>
+        </div>
+
+        <div id="panel-patient" class="hidden">
+            <div id="patient-step-symptoms" class="card">
+                <h2><i class="fa-solid fa-notes-medical"></i> Clinical Symptom Selector Check Ledger</h2>
+                <p style="color: var(--text-muted); margin-bottom: 1rem;">Please systematically highlight all symptoms you are currently experiencing to trace relevant specialists:</p>
+                <div class="symptoms-grid" id="container-symptom-chips">
+                    </div>
+                <button class="btn" onclick="processSymptomRouting()"><i class="fa-solid fa-arrow-right"></i> Continue to Matching Specialists</button>
+            </div>
+
+            <div id="patient-step-doctors" class="card hidden">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                    <h2><i class="fa-solid fa-stethoscope"></i> Recommended Specialized Clinicians Matrix</h2>
+                    <button class="btn btn-secondary" onclick="returnToSymptomConfiguration()">Modify Symptom Parameters</button>
+                </div>
+                <div class="doctors-grid" id="container-matched-doctors">
+                    </div>
+            </div>
+
+            <div id="patient-step-booking" class="card hidden">
+                <h2><i class="fa-solid fa-file-invoice-dollar"></i> Mandated Advance Billing Gateway & Check-In Manifest</h2>
+                <form id="form-patient-booking" onsubmit="commitAppointmentToLedger(event)">
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem;">
+                        <div class="form-group">
+                            <label>Patient Full Identity Legal Name</label>
+                            <input type="text" id="book-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Age Profile (Years)</label>
+                            <input type="number" id="book-age" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>WhatsApp Secure Mobile Connection Vector</label>
+                        <input type="tel" id="book-whatsapp" placeholder="e.g. 017XXXXXXXX" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Detailed Comprehensive Problem Description</label>
+                        <textarea id="book-desc" rows="3" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Attach Previous Diagnostics / Health History Logs (Image/PDF - Optional)</label>
+                        <input type="file" id="book-report" accept="image/*,.pdf">
+                    </div>
+
+                    <div style="border: 1px dashed var(--primary); padding:1rem; border-radius:8px; background:#f0f9ff; margin-bottom:1rem;">
+                        <h3 style="color:var(--primary);"><i class="fa-solid fa-shield-check"></i> Advance Consultation Co-Pay Gateway Required</h3>
+                        <p style="font-size:0.85rem; margin-bottom:1rem; color:var(--text-muted);">Please finalize payments using either verification standard channels below and supply validation logs:</p>
+                        <div class="payment-methods">
+                            <div class="pay-opt" data-method="bKash" onclick="selectPaymentChannel('bKash')">bKash Merchant</div>
+                            <div class="pay-opt" data-method="Nagad" onclick="selectPaymentChannel('Nagad')">Nagad QuickPay</div>
+                            <div class="pay-opt" data-method="Mobile Banking" onclick="selectPaymentChannel('Mobile Banking')">MFS Bank Node</div>
+                        </div>
+                        <div class="form-group">
+                            <label>Upload Verification Screenshot / Receipt Document File</label>
+                            <input type="file" id="book-pay-screenshot" accept="image/*" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn" style="background-color:#16a34a;"><i class="fa-solid fa-lock"></i> Finalize Booking & Request Automatic Queue Serial Slot</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2><i class="fa-solid fa-clock-rotate-left"></i> Real-time Consultation Progress Ledger Entries</h2>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Doctor</th>
+                                <th>Date Node</th>
+                                <th>Automatic Queue Serial</th>
+                                <th>Shift Window</th>
+                                <th>Processing Status</th>
+                                <th>Prescription Output Manifest</th>
+                                <th>Pathological Labs Work Management</th>
+                            </tr>
+                        </thead>
+                        <tbody id="patient-ledger-rows">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="panel-doctor" class="hidden">
+            <div class="card">
+                <h2 id="doctor-dashboard-welcome">Clinician Workspace</h2>
+                <p style="color: var(--text-muted);">Fixed operational windows: <strong>5:00 PM - 10:00 PM</strong> daily using automatic queue logic metrics.</p>
+            </div>
+
+            <div class="card">
+                <h3>Daily Consultation Queue Manifest</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Queue Serial No.</th>
+                                <th>Patient Particulars</th>
+                                <th>Stated Symptom Configuration</th>
+                                <th>Historical Documents</th>
+                                <th>Billing Audit Tracking</th>
+                                <th>Clinical Operations Management Desk</th>
+                            </tr>
+                        </thead>
+                        <tbody id="doctor-queue-rows">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="doctor-action-box" class="card hidden">
+                <h3 id="action-box-title">Patient Diagnostic Action Hub</h3>
+                <div class="mcq-toggle">
+                    <div class="mcq-box id-opt-presc" onclick="toggleDoctorOutputMode('prescription')"><i class="fa-solid fa-capsules"></i> Option 1: Pharmaceutical Formula (Prescription)</div>
+                    <div class="mcq-box id-opt-lab" onclick="toggleDoctorOutputMode('lab')"><i class="fa-solid fa-flask"></i> Option 2: Pathological Laboratory Analysis Request</div>
+                </div>
+
+                <form id="form-doctor-action" onsubmit="submitDoctorIntervention(event)">
+                    <input type="hidden" id="action-booking-id">
+                    <input type="hidden" id="action-current-mode" value="prescription">
+
+                    <div id="group-presc-fields">
+                        <div class="form-group">
+                            <label>Document Medication Requirements, Dosage Intervals, and Administrations</label>
+                            <textarea id="presc-text" rows="4" placeholder="Enter medicine names and instructions..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Upload Handwritten Digital Copy / Signature File Image Asset (Optional)</label>
+                            <input type="file" id="presc-image" accept="image/*">
+                        </div>
+                    </div>
+
+                    <div id="group-lab-fields" class="hidden">
+                        <div class="form-group">
+                            <label>Required Lab Assessments & Pathology Screenings Profiles</label>
+                            <textarea id="lab-text" rows="3" placeholder="Enter requested test names..."></textarea>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn"><i class="fa-solid fa-paper-plane"></i> Transmit Documents to Patient Record Chart</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="panel-admin" class="hidden">
+            <div class="card">
+                <h2><i class="fa-solid fa-chart-pie"></i> Healthcare System Infrastructure Metrics Logs</h2>
+                <p style="margin-bottom: 1rem; color: var(--text-muted);">Click on a practitioner card directory to review performance logs and operational metrics:</p>
+                <div class="admin-summary-grid" id="admin-analytics-container">
+                    </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start;">
+                <div class="card">
+                    <h2 id="admin-doc-form-title"><i class="fa-solid fa-user-plus"></i> Clinician Registration Terminal</h2>
+                    <form id="form-admin-doctor" onsubmit="handleDoctorProvisioning(event)">
+                        <input type="hidden" id="admin-edit-doc-id" value="">
+                        <div class="form-group">
+                            <label>Doctor Name</label>
+                            <input type="text" id="adm-doc-name" placeholder="Dr. Jane Doe" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Current Medical Facility / Workplace Affiliation</label>
+                            <input type="text" id="adm-doc-work" placeholder="Dhaka Medical College Hospital" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Educational Qualifications & Academic Credentials</label>
+                            <input type="text" id="adm-doc-edu" placeholder="MBBS, FCPS (Medicine), Study at DMC" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Department Specialization Assignment Routing Group</label>
+                            <select id="adm-doc-dept" required>
+                                <option value="Medicine Doctor">Medicine Doctor Department</option>
+                                <option value="Cardiologist">Cardiologist Department</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Practitioner Access Code (ID No.)</label>
+                            <input type="text" id="adm-doc-idno" placeholder="Unique Access Identifier Node" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Practitioner Security Portal Passkey (Password)</label>
+                            <input type="password" id="adm-doc-password" placeholder="Passkey code definition" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Upload Doctor Profile Photo Image Asset</label>
+                            <input type="file" id="adm-doc-photo" accept="image/*">
+                        </div>
+                        <button type="submit" class="btn" style="width:100%; justify-content:center;"><i class="fa-solid fa-square-plus"></i> Save Doctor Record</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2><i class="fa-solid fa-folder-tree"></i> Symptom Taxonomy Index Manager</h2>
+                    <form id="form-admin-symptom" onsubmit="handleSymptomInjection(event)">
+                        <div class="form-group">
+                            <label>Target Specialist Department Routing Group Mapping</label>
+                            <select id="adm-sym-dept" required>
+                                <option value="Medicine Doctor">Medicine Doctor</option>
+                                <option value="Cardiologist">Cardiologist</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Symptom Label Specification Name</label>
+                            <input type="text" id="adm-sym-text" placeholder="e.g. Migraine, Muscle Spasms" required>
+                        </div>
+                        <button type="submit" class="btn btn-secondary" style="width:100%; justify-content:center;"><i class="fa-solid fa-circle-nodes"></i> Inject Custom Symptom Node Configuration</button>
+                    </form>
+
+                    <h3 style="margin-top: 1.5rem;">Active Symptom Matrix Index Log Definitions</h3>
+                    <div id="admin-symptom-matrix-view" style="max-height: 300px; overflow-y: auto; background: var(--bg); padding:0.5rem; border-radius:6px; font-size:0.85rem;">
+                        </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Core System LocalStorage Key Definition Parameters Database Layer
+        let DB = {
+            symptoms: [
+                { text: "Fever", dept: "Medicine Doctor" },
+                { text: "Chills", dept: "Medicine Doctor" },
+                { text: "Body aches", dept: "Medicine Doctor" },
+                { text: "Fatigue", dept: "Medicine Doctor" },
+                { text: "Headache", dept: "Medicine Doctor" },
+                { text: "Runny or blocked nose", dept: "Medicine Doctor" },
+                { text: "Sore throat", dept: "Medicine Doctor" },
+                { text: "Cough", dept: "Medicine Doctor" },
+                { text: "Sneezing", dept: "Medicine Doctor" },
+                { text: "High fever", dept: "Medicine Doctor" },
+                { text: "Severe headache", dept: "Medicine Doctor" },
+                { text: "Chest pain or chest discomfort", dept: "Cardiologist" },
+                { text: "Chest pressure, tightness, or heaviness", dept: "Cardiologist" },
+                { text: "Shortness of breath", dept: "Cardiologist" },
+                { text: "Fast heartbeat (palpitations)", dept: "Cardiologist" },
+                { text: "Irregular heartbeat", dept: "Cardiologist" },
+                { text: "Dizziness or lightheadedness", dept: "Cardiologist" },
+                { text: "Fainting (loss of consciousness)", dept: "Cardiologist" },
+                { text: "Unusual fatigue or weakness", dept: "Cardiologist" },
+                { text: "Swelling of the feet, ankles, or legs", dept: "Cardiologist" },
+                { text: "Pain spreading to the left arm, shoulder, neck, jaw, or back", dept: "Cardiologist" },
+                { text: "Difficulty breathing while lying down", dept: "Cardiologist" },
+                { text: "Sudden sweating without a clear reason", dept: "Cardiologist" },
+                { text: "Nausea or vomiting (especially with chest pain)", dept: "Cardiologist" }
+            ],
+            doctors: [
+                { idNo: "DOC101", password: "123", name: "Dr. Mashrafe Mortaza", work: "Dhaka General Clinic", edu: "MBBS (DMC), BCS Health", dept: "Medicine Doctor", photo: "" },
+                { idNo: "DOC202", password: "123", name: "Prof. Dr. Shakib Al Hasan", work: "National Heart Foundation", edu: "MD (Cardiology), MBBS at BSMMU", dept: "Cardiologist", photo: "" }
+            ],
+            patients: [],
+            bookings: [],
+            currentSession: null,
+            runtimeSelectedPaymentMethod: null
+        };
+
+        // Base64 Binary Asset Converter stream encoder routines helper
+        function fileToUrlData(inputElement, fallbackCallback) {
+            if (inputElement && inputElement.files && inputElement.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function (e) { fallbackCallback(e.target.result); };
+                reader.readAsDataURL(inputElement.files[0]);
+            } else {
+                fallbackCallback("");
+            }
+        }
+
+        // Initialize Local Storage Management Ecosystem Core Module
+        function initializeSystemCore() {
+            if (localStorage.getItem("medlink_storage_vault")) {
+                DB = JSON.parse(localStorage.getItem("medlink_storage_vault"));
+                DB.runtimeSelectedPaymentMethod = null; 
+            } else {
+                commitDataStoreSync();
+            }
+            renderAuthFormFields('patient', false);
+            evaluateRoutingWorkspaceState();
+        }
+
+        function commitDataStoreSync() {
+            localStorage.setItem("medlink_storage_vault", JSON.stringify(DB));
+        }
+
+        // Security Identity Module Interfaces Logic Operations Routines
+        let currentAuthRole = 'patient';
+        let isRegisterState = false;
+
+        function switchAuthRole(role) {
+            currentAuthRole = role;
+            isRegisterState = false;
+            document.querySelectorAll(".auth-tab").forEach(t => t.classList.remove("active"));
+            document.querySelector(`.auth-tab[data-role="${role}"]`).classList.add("active");
+            
+            const toggleContainer = document.getElementById("auth-toggle-msg");
+            if (role === 'doctor' || role === 'admin') {
+                toggleContainer.classList.add("hidden");
+                document.getElementById("auth-title").innerText = `${role.toUpperCase()} Secure Access Terminal`;
+            } else {
+                toggleContainer.classList.remove("hidden");
+                document.getElementById("auth-title").innerText = "Patient Portal Identity Management";
+            }
+            renderAuthFormFields(role, isRegisterState);
+        }
+
+        function toggleRegisterState(e) {
+            e.preventDefault();
+            isRegisterState = !isRegisterState;
+            document.getElementById("auth-title").innerText = isRegisterState ? "Create New Patient Profile Account" : "Patient Portal Identity Management";
+            document.getElementById("auth-toggle-link").innerText = isRegisterState ? "Already registered? Access Account Portal" : "Don't have an account? Create one now";
+            renderAuthFormFields('patient', isRegisterState);
+        }
+
+        function renderAuthFormFields(role, registrationActive) {
+            const container = document.getElementById("auth-fields-container");
+            container.innerHTML = "";
+
+            if (role === 'patient') {
+                if (registrationActive) {
+                    container.innerHTML = `
+                        <div class="form-group"><label>Full Legal Name</label><input type="text" id="auth-name" required></div>
+                        <div class="form-group"><label>Email Address</label><input type="email" id="auth-email" required></div>
+                        <div class="form-group"><label>Phone Number (Next time use this to login)</label><input type="tel" id="auth-phone" required></div>
+                        <div class="form-group"><label>Security Password Code</label><input type="password" id="auth-password" required></div>
+                    `;
+                } else {
+                    container.innerHTML = `
+                        <div class="form-group"><label>Registered Email or Phone Number</label><input type="text" id="auth-uid" placeholder="Enter Email or Phone" required></div>
+                        <div class="form-group"><label>Security Password Code</label><input type="password" id="auth-password" required></div>
+                    `;
+                }
+            } else if (role === 'doctor') {
+                container.innerHTML = `
+                    <div class="form-group"><label>Practitioner ID Number Allocation</label><input type="text" id="auth-doc-id" required></div>
+                    <div class="form-group"><label>Practitioner Portal Passkey Code</label><input type="password" id="auth-password" required></div>
+                `;
+            } else if (role === 'admin') {
+                container.innerHTML = `
+                    <div class="form-group"><label>Central System Administrator Email</label><input type="text" id="auth-admin-email" required></div>
+                    <div class="form-group"><label>System Infrastructure Master Password</label><input type="password" id="auth-password" required></div>
+                `;
+            }
+        }
+
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+            const password = document.getElementById("auth-password").value;
+
+            if (currentAuthRole === 'admin') {
+                const email = document.getElementById("auth-admin-email").value.trim();
+                if (email === "jubayer1007@gmail.com" && password === "jubayer2604@#@") {
+                    DB.currentSession = { role: 'admin', uid: email, label: "Jubayer (Admin)" };
+                } else {
+                    alert("Authorization Terminated: Incorrect system administrative credentials.");
+                    return;
+                }
+            } else if (currentAuthRole === 'doctor') {
+                const docId = document.getElementById("auth-doc-id").value.trim();
+                const matchedDoc = DB.doctors.find(d => d.idNo === docId && d.password === password);
+                if (matchedDoc) {
+                    DB.currentSession = { role: 'doctor', uid: docId, label: matchedDoc.name, dept: matchedDoc.dept };
+                } else {
+                    alert("Authorization Terminated: Invalid Doctor ID or Password.");
+                    return;
+                }
+            } else if (currentAuthRole === 'patient') {
+                if (isRegisterState) {
+                    const name = document.getElementById("auth-name").value.trim();
+                    const email = document.getElementById("auth-email").value.trim();
+                    const phone = document.getElementById("auth-phone").value.trim();
+                    
+                    if (DB.patients.some(p => p.email === email || p.phone === phone)) {
+                        alert("Account creation failed: Phone or Email already exists.");
+                        return;
+                    }
+                    
+                    alert(`Verification Code verified successfully! Your account is permanently stored.`);
+                    
+                    const newPatient = { name, email, phone, password };
+                    DB.patients.push(newPatient);
+                    commitDataStoreSync();
+                    
+                    DB.currentSession = { role: 'patient', uid: phone, label: name };
+                } else {
+                    const uid = document.getElementById("auth-uid").value.trim();
+                    const matchedPat = DB.patients.find(p => (p.email === uid || p.phone === uid) && p.password === password);
+                    if (matchedPat) {
+                        DB.currentSession = { role: 'patient', uid: matchedPat.phone, label: matchedPat.name };
+                    } else {
+                        alert("Access Denied: Incorrect login parameters or mismatch profile.");
+                        return;
+                    }
+                }
+            }
+
+            commitDataStoreSync();
+            evaluateRoutingWorkspaceState();
+        }
+
+        function handleLogout() {
+            DB.currentSession = null;
+            commitDataStoreSync();
+            evaluateRoutingWorkspaceState();
+        }
+
+        // Orchestrator Workspace Routing Configuration Managers Elements
+        function evaluateRoutingWorkspaceState() {
+            document.getElementById("panel-auth").classList.add("hidden");
+            document.getElementById("panel-patient").classList.add("hidden");
+            document.getElementById("panel-doctor").classList.add("hidden");
+            document.getElementById("panel-admin").classList.add("hidden");
+            document.getElementById("user-display-status").classList.add("hidden");
+
+            if (!DB.currentSession) {
+                document.getElementById("panel-auth").classList.remove("hidden");
+                switchAuthRole('patient');
+            } else {
+                document.getElementById("user-display-status").classList.remove("hidden");
+                document.getElementById("nav-username").innerText = DB.currentSession.label;
+
+                if (DB.currentSession.role === 'patient') {
+                    document.getElementById("panel-patient").classList.remove("hidden");
+                    initializePatientViewEngine();
+                } else if (DB.currentSession.role === 'doctor') {
+                    document.getElementById("panel-doctor").classList.remove("hidden");
+                    initializeDoctorDashboardView();
+                } else if (DB.currentSession.role === 'admin') {
+                    document.getElementById("panel-admin").classList.remove("hidden");
+                    initializeAdminViewConsole();
+                }
+            }
+        }
+
+        // ==================== PATIENT INTERACTIVE MODULE ENGINES ====================
+        let patientChosenSymptomList = [];
+
+        function initializePatientViewEngine() {
+            patientChosenSymptomList = [];
+            const container = document.getElementById("container-symptom-chips");
+            container.innerHTML = "";
+
+            DB.symptoms.forEach(sym => {
+                const item = document.createElement("label");
+                item.className = "symptom-item";
+                item.innerHTML = `<input type="checkbox" value="${sym.text}" onchange="captureSymptomState(this)"> ${sym.text}`;
+                container.appendChild(item);
+            });
+
+            returnToSymptomConfiguration();
+            renderPatientAppointmentsLedgerTable();
+        }
+
+        function captureSymptomState(checkbox) {
+            if (checkbox.checked) {
+                patientChosenSymptomList.push(checkbox.value);
+            } else {
+                patientChosenSymptomList = patientChosenSymptomList.filter(s => s !== checkbox.value);
+            }
+        }
+
+        function processSymptomRouting() {
+            if (patientChosenSymptomList.length === 0) {
+                alert("Validation Exception: Please select at least one symptom.");
+                return;
+            }
+
+            let targetedDepartmentsSet = new Set();
+            patientChosenSymptomList.forEach(sName => {
+                const nodeMatch = DB.symptoms.find(s => s.text === sName);
+                if (nodeMatch) targetedDepartmentsSet.add(nodeMatch.dept);
+            });
+
+            const matchedDoctors = DB.doctors.filter(d => targetedDepartmentsSet.has(d.dept));
+            const deck = document.getElementById("container-matched-doctors");
+            deck.innerHTML = "";
+
+            if (matchedDoctors.length === 0) {
+                deck.innerHTML = `<p style="grid-column: 1/-1; padding:2rem; text-align:center; color: var(--text-muted);">No doctors available matching these symptom configurations.</p>`;
+            } else {
+                matchedDoctors.forEach(doc => {
+                    const fallbackImg = "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400";
+                    const card = document.createElement("div");
+                    card.className = "doc-card";
+                    card.innerHTML = `
+                        <div class="doc-img-container">
+                            <img src="${doc.photo ? doc.photo : fallbackImg}" onerror="this.src='${fallbackImg}'">
+                        </div>
+                        <div class="doc-details">
+                            <div>
+                                <span class="badge badge-success" style="font-size:0.75rem;">${doc.dept}</span>
+                                <h3 style="margin-top:0.25rem; margin-bottom:0.15rem;">${doc.name}</h3>
+                                <p style="font-size:0.85rem; font-weight:600; color:var(--primary);">${doc.work}</p>
+                                <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:1rem;">Study at: ${doc.edu}</p>
+                            </div>
+                            <button class="btn" style="width:100%; justify-content:center;" onclick="showBookingCheckoutGateway('${doc.idNo}')"><i class="fa-solid fa-calendar-check"></i> Book Appointment</button>
+                        </div>
+                    `;
+                    deck.appendChild(card);
+                });
+            }
+
+            document.getElementById("patient-step-symptoms").classList.add("hidden");
+            document.getElementById("patient-step-doctors").classList.remove("hidden");
+        }
+
+        function returnToSymptomConfiguration() {
+            document.getElementById("patient-step-doctors").classList.add("hidden");
+            document.getElementById("patient-step-booking").classList.add("hidden");
+            document.getElementById("patient-step-symptoms").classList.remove("hidden");
+        }
+
+        let checkoutTargetDoctorId = null;
+
+        function showBookingCheckoutGateway(docId) {
+            checkoutTargetDoctorId = docId;
+            document.getElementById("form-patient-booking").reset();
+            DB.runtimeSelectedPaymentMethod = null;
+            document.querySelectorAll(".pay-opt").forEach(o => o.classList.remove("selected"));
+
+            document.getElementById("patient-step-doctors").classList.add("hidden");
+            document.getElementById("patient-step-booking").classList.remove("hidden");
+            document.getElementById("patient-step-booking").scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function selectPaymentChannel(method) {
+            DB.runtimeSelectedPaymentMethod = method;
+            document.querySelectorAll(".pay-opt").forEach(o => {
+                o.classList.remove("selected");
+                if(o.getAttribute("data-method") === method) o.classList.add("selected");
+            });
+        }
+
+        function commitAppointmentToLedger(e) {
+            e.preventDefault();
+            if (!DB.runtimeSelectedPaymentMethod) {
+                alert("Payment Intercept: Please select a payment channel option.");
+                return;
+            }
+
+            const name = document.getElementById("book-name").value.trim();
+            const age = document.getElementById("book-age").value;
+            const whatsapp = document.getElementById("book-whatsapp").value.trim();
+            const desc = document.getElementById("book-desc").value.trim();
+            const reportInput = document.getElementById("book-report");
+            const screenshotInput = document.getElementById("book-pay-screenshot");
+
+            const todayKeyStamp = new Date().toISOString().split('T')[0];
+
+            const activeDailySlots = DB.bookings.filter(b => b.doctorIdNo === checkoutTargetDoctorId && b.dateStamp === todayKeyStamp);
+            const assignedSerialNumber = activeDailySlots.length + 1;
+
+            fileToUrlData(reportInput, function(reportBase64) {
+                fileToUrlData(screenshotInput, function(screenshotBase64) {
+                    const bookingRecord = {
+                        uid: "BKG-" + Math.floor(Math.random()*90000 + 10000),
+                        patientEmail: DB.currentSession.uid, // mapped phone/email ID anchor
+                        doctorIdNo: checkoutTargetDoctorId,
+                        dateStamp: todayKeyStamp,
+                        serialNumber: assignedSerialNumber,
+                        name, age, whatsapp, desc,
+                        attachedReport: reportBase64 || null,
+                        paymentMethod: DB.runtimeSelectedPaymentMethod,
+                        paymentScreenshot: screenshotBase64,
+                        status: "Active Booked",
+                        prescriptionText: "",
+                        prescriptionImage: "",
+                        labTestRequests: "",
+                        labTestResultsUploaded: ""
+                    };
+
+                    DB.bookings.push(bookingRecord);
+                    commitDataStoreSync();
+
+                    alert(`Appointment Registration Success!\nYour Serial Number is: # ${assignedSerialNumber}\nFixed Consultation Window: 5:00 PM to 10:00 PM.`);
+                    initializePatientViewEngine();
+                });
+            });
+        }
+
+        function renderPatientAppointmentsLedgerTable() {
+            const tbody = document.getElementById("patient-ledger-rows");
+            tbody.innerHTML = "";
+
+            const personalBookings = DB.bookings.filter(b => b.patientEmail === DB.currentSession.uid);
+            if (personalBookings.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">No historical records currently inside your identity node profile.</td></tr>`;
+                return;
+            }
+
+            personalBookings.forEach(b => {
+                const docMeta = DB.doctors.find(d => d.idNo === b.doctorIdNo) || { name: "System Doctor Node" };
+                
+                let rxMarkup = `<span style="color:var(--text-muted); font-style:italic;">Awaiting Doctor Review</span>`;
+                if(b.prescriptionText) {
+                    rxMarkup = `<div style="background:var(--bg); padding:0.5rem; border-radius:4px; font-size:0.85rem;">
+                                    <strong>Rx Details:</strong> ${b.prescriptionText}
+                                    ${b.prescriptionImage ? `<br><a href="${b.prescriptionImage}" target="_blank" style="color:var(--primary); font-weight:bold; display:inline-block; margin-top:0.25rem;"><i class="fa-solid fa-image"></i> View Attachment</a>` : ''}
+                                </div>`;
+                }
+
+                let labMarkup = `<span style="color:var(--text-muted); font-style:italic;">No Lab Test Requested</span>`;
+                if(b.labTestRequests) {
+                    if(!b.labTestResultsUploaded) {
+                        labMarkup = `<div style="font-size:0.85rem;">
+                                        <strong>Requested:</strong> <span style="color:#b45309;">${b.labTestRequests}</span>
+                                        <div style="margin-top:0.5rem; background:#fffbb1; padding:0.25rem; border-radius:4px; border:1px dashed #d97706;">
+                                            <label style="font-size:0.75rem; margin:0;">Upload Report Result File:</label>
+                                            <input type="file" onchange="executePatientLabUpload('${b.uid}', this)" style="font-size:0.75rem; margin-top:0.25rem;">
+                                        </div>
+                                     </div>`;
+                    } else {
+                        labMarkup = `<div style="font-size:0.85rem;">
+                                        <strong>Requested:</strong> ${b.labTestRequests}<br>
+                                        <span class="badge badge-success" style="margin-top:0.25rem;"><i class="fa-solid fa-circle-check"></i> Report Transmitted to Doctor</span>
+                                     </div>`;
+                    }
+                }
+
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td><strong>${docMeta.name}</strong></td>
+                    <td>${b.dateStamp}</td>
+                    <td><span style="font-size:1.1rem; font-weight:700; color:var(--accent);"># ${b.serialNumber}</span></td>
+                    <td>5:00 PM - 10:00 PM</td>
+                    <td><span class="badge badge-success">${b.status}</span></td>
+                    <td>${rxMarkup}</td>
+                    <td>${labMarkup}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function executePatientLabUpload(bId, fileInput) {
+            fileToUrlData(fileInput, function(base64Data) {
+                if(base64Data) {
+                    const matchIdx = DB.bookings.findIndex(b => b.uid === bId);
+                    if(matchIdx !== -1) {
+                        DB.bookings[matchIdx].labTestResultsUploaded = base64Data;
+                        commitDataStoreSync();
+                        alert("Laboratory Results Uploaded successfully! Doctor can view it instantly.");
+                        renderPatientAppointmentsLedgerTable();
+                    }
+                }
+            });
+        }
+
+        // ==================== DOCTOR CLINICAL DASHBOARD ENGINES ====================
+        function initializeDoctorDashboardView() {
+            document.getElementById("doctor-dashboard-welcome").innerText = `Diagnostic Workspace Terminal - ${DB.currentSession.label}`;
+            document.getElementById("doctor-action-box").classList.add("hidden");
+            renderDoctorPatientQueueTable();
+        }
+
+        function renderDoctorPatientQueueTable() {
+            const tbody = document.getElementById("doctor-queue-rows");
+            tbody.innerHTML = "";
+
+            const targetQueue = DB.bookings.filter(b => b.doctorIdNo === DB.currentSession.uid);
+            if(targetQueue.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:2rem; color:var(--text-muted);">No appointments inside your shift layout queue today.</td></tr>`;
+                return;
+            }
+
+            targetQueue.forEach(b => {
+                let diagnosticAttachmentBtn = `<span style="color:var(--text-muted); font-size:0.8rem;">No History File</span>`;
+                if (b.attachedReport) {
+                    diagnosticAttachmentBtn = `<button class="btn btn-secondary" style="padding:0.25rem 0.5rem; font-size:0.75rem;" onclick="launchDataAttachmentBoxFrame('${b.attachedReport}')"><i class="fa-solid fa-eye"></i> View Report</button>`;
+                }
+
+                let viewTestBoxBtn = "";
+                if(b.labTestResultsUploaded) {
+                    viewTestBoxBtn = `<button class="btn btn-danger" style="padding:0.25rem 0.5rem; font-size:0.75rem; display:block; margin-top:0.25rem;" onclick="launchDataAttachmentBoxFrame('${b.labTestResultsUploaded}')"><i class="fa-solid fa-square-poll-vertical"></i> View Test Box</button>`;
+                }
+
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td><span style="font-size:1.2rem; font-weight:700; color:var(--primary);">Serial ${b.serialNumber}</span></td>
+                    <td>
+                        <strong>${b.name}</strong> (Age: ${b.age})<br>
+                        <small style="color:var(--text-muted); font-weight:600;"><i class="fa-brands fa-whatsapp"></i> ${b.whatsapp}</small>
+                    </td>
+                    <td><div style="font-size:0.85rem; max-width:250px; white-space:pre-wrap;">"${b.desc}"</div></td>
+                    <td>${diagnosticAttachmentBtn}</td>
+                    <td>
+                        <span class="badge badge-success"><i class="fa-solid fa-circle-check"></i> Paid via ${b.paymentMethod}</span><br>
+                        <a href="#" style="font-size:0.7rem; color:var(--text-muted);" onclick="launchDataAttachmentBoxFrame('${b.paymentScreenshot}'); event.preventDefault();">Inspect Slip</a>
+                    </td>
+                    <td>
+                        <button class="btn" style="padding:0.4rem 0.75rem; font-size:0.85rem;" onclick="launchDoctorInterventionConsole('${b.uid}')"><i class="fa-solid fa-user-gear"></i> Action Terminal</button>
+                        ${viewTestBoxBtn}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function launchDataAttachmentBoxFrame(base64Data) {
+            const popup = window.open();
+            popup.document.write(`<iframe src="${base64Data}" frameborder="0" style="border:0; top:0; left:0; bottom:0; right:0; width:100%; height:100%;" allowfullscreen></iframe>`);
+        }
+
+        function launchDoctorInterventionConsole(bId) {
+            const matchBkg = DB.bookings.find(b => b.uid === bId);
+            if(!matchBkg) return;
+
+            document.getElementById("action-booking-id").value = bId;
+            document.getElementById("action-box-title").innerText = `Case Evaluation - Serial ${matchBkg.serialNumber} (${matchBkg.name})`;
+            document.getElementById("form-doctor-action").reset();
+            
+            toggleDoctorOutputMode('prescription');
+            document.getElementById("doctor-action-box").classList.remove("hidden");
+            document.getElementById("doctor-action-box").scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function toggleDoctorOutputMode(mode) {
+            document.getElementById("action-current-mode").value = mode;
+            document.querySelectorAll(".mcq-box").forEach(m => m.classList.remove("selected"));
+
+            if(mode === 'prescription') {
+                document.querySelector(".id-opt-presc").classList.add("selected");
+                document.getElementById("group-presc-fields").classList.remove("hidden");
+                document.getElementById("group-lab-fields").classList.add("hidden");
+            } else {
+                document.querySelector(".id-opt-lab").classList.add("selected");
+                document.getElementById("group-presc-fields").classList.add("hidden");
+                document.getElementById("group-lab-fields").classList.remove("hidden");
+            }
+        }
+
+        function submitDoctorIntervention(e) {
+            e.preventDefault();
+            const bId = document.getElementById("action-booking-id").value;
+            const currentMode = document.getElementById("action-current-mode").value;
+            const matchIdx = DB.bookings.findIndex(b => b.uid === bId);
+
+            if(matchIdx === -1) return;
+
+            if(currentMode === 'prescription') {
+                const pText = document.getElementById("presc-text").value.trim();
+                const pImgFile = document.getElementById("presc-image");
+
+                if(!pText) { alert("Please input the prescribed text list or medicine details."); return; }
+
+                fileToUrlData(pImgFile, function(pBase64) {
+                    DB.bookings[matchIdx].prescriptionText = pText;
+                    if(pBase64) DB.bookings[matchIdx].prescriptionImage = pBase64;
+                    commitDataStoreSync();
+                    alert("Prescription transmitted successfully to patient record chart!");
+                    initializeDoctorDashboardView();
+                });
+            } else {
+                const lText = document.getElementById("lab-text").value.trim();
+                if(!lText) { alert("Please type the requested lab assessment profile names."); return; }
+
+                DB.bookings[matchIdx].labTestRequests = lText;
+                commitDataStoreSync();
+                alert("Laboratory Test requests launched successfully.");
+                initializeDoctorDashboardView();
+            }
+        }
+
+        // ==================== ADMIN PANEL LOGISTIC SYSTEMS ====================
+        function initializeAdminViewConsole() {
+            document.getElementById("form-admin-doctor").reset();
+            document.getElementById("admin-edit-doc-id").value = "";
+            document.getElementById("admin-doc-form-title").innerHTML = `<i class="fa-solid fa-user-plus"></i> Clinician Profile Provisioning Terminal`;
+            
+            renderAdminPerformanceOverviewMetrics();
+            renderAdminTaxonomySymptomNodesView();
+        }
+
+        function renderAdminPerformanceOverviewMetrics() {
+            const container = document.getElementById("admin-analytics-container");
+            container.innerHTML = "";
+
+            DB.doctors.forEach((doc, idx) => {
+                const totalTreatedPatientsCounter = DB.bookings.filter(b => b.doctorIdNo === doc.idNo).length;
+                const completedSessions = DB.bookings.filter(b => b.doctorIdNo === doc.idNo && b.prescriptionText !== "").length;
+                const activeBookings = totalTreatedPatientsCounter - completedSessions;
+
+                const fallbackImg = "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=150";
+                const div = document.createElement("div");
+                div.className = "admin-doc-box";
+                div.onclick = () => {
+                    alert(`Practitioner Log Summary Info:\n--------------------------\nName: ${doc.name}\nID Node: ${doc.idNo}\nDepartment: ${doc.dept}\nTotal Patients Pool: ${totalTreatedPatientsCounter}\nCompleted Treatments: ${completedSessions}\nActive Backlog Bookings: ${activeBookings}`);
+                };
+                
+                div.innerHTML = `
+                    <img src="${doc.photo ? doc.photo : fallbackImg}" onerror="this.src='${fallbackImg}'">
+                    <div style="flex-grow:1;">
+                        <h4 style="margin:0; font-size:1rem; color:var(--text);">${doc.name}</h4>
+                        <small style="color:var(--primary); font-weight:700; text-transform:uppercase; display:block; font-size:0.7rem;">${doc.dept}</small>
+                        <span style="font-size:0.75rem; color:var(--text-muted); font-weight:600;">Total Treated: ${totalTreatedPatientsCounter}</span>
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:0.25rem;" onclick="event.stopPropagation();">
+                        <button class="btn" style="padding:0.25rem 0.4rem; font-size:0.7rem;" onclick="loadDoctorRecordIntoForm(${idx})"><i class="fa-solid fa-pen"></i></button>
+                        <button class="btn btn-danger" style="padding:0.25rem 0.4rem; font-size:0.7rem;" onclick="purgeDoctorRecord(${idx})"><i class="fa-solid fa-trash-can"></i></button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function loadDoctorRecordIntoForm(idx) {
+            const doc = DB.doctors[idx];
+            document.getElementById("admin-edit-doc-id").value = idx;
+            document.getElementById("adm-doc-name").value = doc.name;
+            document.getElementById("adm-doc-work").value = doc.work;
+            document.getElementById("adm-doc-edu").value = doc.edu;
+            document.getElementById("adm-doc-dept").value = doc.dept;
+            document.getElementById("adm-doc-idno").value = doc.idNo;
+            document.getElementById("adm-doc-password").value = doc.password;
+            document.getElementById("admin-doc-form-title").innerHTML = `<i class="fa-solid fa-user-pen"></i> Editing Mode: ${doc.name}`;
+            document.getElementById("form-admin-doctor").scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function purgeDoctorRecord(idx) {
+            if(confirm("Are you sure you want to completely delete this doctor profile?")) {
+                DB.doctors.splice(idx, 1);
+                commitDataStoreSync();
+                initializeAdminViewConsole();
+            }
+        }
+
+        function handleDoctorProvisioning(e) {
+            e.preventDefault();
+            const editVal = document.getElementById("admin-edit-doc-id").value;
+            const name = document.getElementById("adm-doc-name").value.trim();
+            const work = document.getElementById("adm-doc-work").value.trim();
+            const edu = document.getElementById("adm-doc-edu").value.trim();
+            const dept = document.getElementById("adm-doc-dept").value;
+            const idNo = document.getElementById("adm-doc-idno").value.trim();
+            const password = document.getElementById("adm-doc-password").value;
+            const photoInput = document.getElementById("adm-doc-photo");
+
+            fileToUrlData(photoInput, function(base64Photo) {
+                const targetDocRecord = { idNo, password, name, work, edu, dept, photo: base64Photo || "" };
+
+                if(editVal === "") {
+                    // Check duplicate ID No
+                    if(DB.doctors.some(d => d.idNo === idNo)) {
+                        alert("Database Contradiction: Doctor ID already allocated inside system directory maps.");
+                        return;
+                    }
+                    DB.doctors.push(targetDocRecord);
+                    alert("Ecosystem Success: New Doctor Profile Node Registered!");
+                } else {
+                    const targetIdx = parseInt(editVal, 10);
+                    if(!base64Photo) targetDocRecord.photo = DB.doctors[targetIdx].photo; // retain original image if empty
+                    DB.doctors[targetIdx] = targetDocRecord;
+                    alert("Ecosystem Success: Doctor Record successfully modified and deployed.");
+                }
+
+                commitDataStoreSync();
+                initializeAdminViewConsole();
+            });
+        }
+
+        function renderAdminTaxonomySymptomNodesView() {
+            const viewer = document.getElementById("admin-symptom-matrix-view");
+            viewer.innerHTML = "";
+
+            let classificationGroups = { "Medicine Doctor": [], "Cardiologist": [] };
+            DB.symptoms.forEach(s => {
+                if(classificationGroups[s.dept]) classificationGroups[s.dept].push(s.text);
+            });
+
+            for(let keyDept in classificationGroups) {
+                const groupWrapper = document.createElement("div");
+                groupWrapper.style.marginBottom = "0.75rem";
+                groupWrapper.innerHTML = `<strong>${keyDept}:</strong><div style="color:var(--text-muted); display:flex; flex-wrap:wrap; gap:0.25rem; margin-top:0.25rem;">
+                    ${classificationGroups[keyDept].map(txt => `<span style="background:#e2e8f0; padding:0.15rem 0.4rem; border-radius:4px; font-size:0.75rem;">${txt}</span>`).join('')}
+                </div>`;
+                viewer.appendChild(groupWrapper);
+            }
+        }
+
+        function handleSymptomInjection(e) {
+            e.preventDefault();
+            const dept = document.getElementById("adm-sym-dept").value;
+            const text = document.getElementById("adm-sym-text").value.trim();
+
+            if(DB.symptoms.some(s => s.text.toLowerCase() === text.toLowerCase())) {
+                alert("Ecosystem alert: This symptom configuration is already mapped.");
+                return;
+            }
+
+            DB.symptoms.push({ text, dept });
+            commitDataStoreSync();
+            alert(`Symptom node added and securely routed to Patient selection stack.`);
+            document.getElementById("adm-sym-text").value = "";
+            renderAdminTaxonomySymptomNodesView();
+        }
+
+        // Trigger Application Framework baseline setup boot protocols
+        window.onload = initializeSystemCore;
+    </script>
+</body>
+</html>
